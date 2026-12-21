@@ -37,6 +37,7 @@ Dentro de la aplicación:
 
 - La web no se modifica: sin scripts inyectados.
 - Sin bandeja ni avisos: cartes.app no emite notificaciones y la aplicación no queda residente.
+- Chromium se inicia con `--ignore-gpu-blocklist --enable-unsafe-swiftshader` (`CHROMIUM_FLAGS`), salvo que `QTWEBENGINE_CHROMIUM_FLAGS` ya esté definida: el mapa requiere WebGL y sin ellas no funciona en equipos sin GPU compatible, como las máquinas virtuales. Sin GPU, el renderizado por software es más lento.
 - La instalación es por usuario; `sudo` solo interviene en las dependencias.
 - El icono es el favicon de cartes.app, incluido en el repositorio sin descarga del servidor.
 - Un icono del usuario con el mismo nombre en `hicolor` se respeta: el instalador no lo sustituye y la desinstalación solo borra el que coincide con la copia instalada.

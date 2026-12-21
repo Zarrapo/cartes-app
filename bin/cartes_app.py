@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Cartes.app para Fedora/KDE: ventana web del servicio."""
 
+import os
 import re
 import subprocess
 import sys
@@ -247,7 +248,13 @@ def listen(window):
     server.newConnection.connect(accept)
 
 
+# El mapa exige WebGL: sin GPU compatible (máquinas virtuales, controladores
+# excluidos por Chromium) se recurre al renderizado por software.
+CHROMIUM_FLAGS = "--ignore-gpu-blocklist --enable-unsafe-swiftshader"
+
+
 def main():
+    os.environ.setdefault("QTWEBENGINE_CHROMIUM_FLAGS", CHROMIUM_FLAGS)
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setApplicationDisplayName("Cartes.app")
