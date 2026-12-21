@@ -1,4 +1,4 @@
-# Referencia técnica de Cartes
+# Referencia técnica de Cartes.app
 
 Aplicación de escritorio que muestra [cartes.app](https://cartes.app) en una ventana propia. Python, PyQt6 y QtWebEngine.
 

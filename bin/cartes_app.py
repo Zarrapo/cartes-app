@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cartes para Fedora/KDE: ventana web de cartes.app."""
+"""Cartes.app para Fedora/KDE: ventana web del servicio."""
 
 import sys
 
@@ -31,7 +31,7 @@ class Page(QWebEnginePage):
 class Window(QMainWindow):
     def __init__(self, profile):
         super().__init__()
-        self.setWindowTitle("Cartes")
+        self.setWindowTitle("Cartes.app")
         self.resize(1200, 800)
         self.settings = QSettings(APP_NAME, APP_NAME)
         geometry = self.settings.value("geometry")
@@ -137,7 +137,7 @@ def listen(window):
 def main():
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
-    app.setApplicationDisplayName("Cartes")
+    app.setApplicationDisplayName("Cartes.app")
     app.setDesktopFileName(APP_ID)
 
     if already_running():

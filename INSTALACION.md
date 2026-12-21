@@ -1,4 +1,4 @@
-# Instalación de Cartes
+# Instalación de Cartes.app
 
 Instalación, actualización y desinstalación para el usuario actual.
 
@@ -16,7 +16,7 @@ Instalación, actualización y desinstalación para el usuario actual.
 ./instalar.sh
 ```
 
-El instalador se ejecuta sin `sudo`. Si faltan dependencias, muestra la orden que las instala y pide confirmación. La aplicación queda en el menú con el nombre **Cartes**. Una aplicación en ejecución conserva la versión anterior hasta que se cierra y se abre de nuevo.
+El instalador se ejecuta sin `sudo`. Si faltan dependencias, muestra la orden que las instala y pide confirmación. La aplicación queda en el menú con el nombre **Cartes.app**. Una aplicación en ejecución conserva la versión anterior hasta que se cierra y se abre de nuevo.
 
 ## Desinstalación
 

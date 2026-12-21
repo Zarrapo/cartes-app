@@ -1,5 +1,5 @@
 #!/bin/sh
-# Instala Cartes para el usuario actual.
+# Instala Cartes.app para el usuario actual.
 #   ./instalar.sh                        instala o actualiza
 #   ./instalar.sh --desinstalar          quita la aplicación y conserva sus datos
 #   ./instalar.sh --desinstalar --todo   quita también lugares guardados, zoom y caché
@@ -54,7 +54,7 @@ entrada() {
     cat > "$1" <<FIN
 [Desktop Entry]
 Type=Application
-Name=Cartes
+Name=Cartes.app
 Comment=Mapas de cartes.app
 Exec=/usr/bin/python3 "$programa"
 Icon=cartes-app
@@ -77,7 +77,7 @@ instalar() {
     entrada "$menu"
     actualizar_menu
 
-    echo "Cartes instalado en el menú de aplicaciones."
+    echo "Cartes.app instalado en el menú de aplicaciones."
     echo "Desinstalación: $destino/instalar.sh --desinstalar"
 }
 
@@ -87,7 +87,7 @@ desinstalar() {
         rm -rf "$destino" "$config/cartes-app" "$cache/cartes-app"
     fi
     actualizar_menu
-    echo "Cartes desinstalado."
+    echo "Cartes.app desinstalado."
 }
 
 case "${1:-}:${2:-}" in

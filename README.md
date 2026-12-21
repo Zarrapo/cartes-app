@@ -1,4 +1,4 @@
-# Cartes
+# Cartes.app
 
 Aplicación de escritorio para [cartes.app](https://cartes.app), en una ventana propia sin las barras del navegador.
 
