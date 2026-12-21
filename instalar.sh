@@ -79,6 +79,11 @@ instalar() {
     [ -e "$icono" ] || install -Dm644 "$destino/cartes-app.svg" "$icono"
     # Copia para desinstalar aunque se borre el repositorio
     install -m755 "$origen/instalar.sh" "$destino/instalar.sh"
+    # Commit instalado, que muestra «Acerca de». Sin Git no se anota
+    rm -f "$destino/revision"
+    if [ -e "$origen/.git" ]; then
+        git -C "$origen" log -1 --format='%h %cs' >"$destino/revision" 2>/dev/null || true
+    fi
     entrada "$menu"
     # Enlaces geo: (por ejemplo, «Ubicación GPS» de Dolphin)
     command -v xdg-mime >/dev/null 2>&1 && xdg-mime default "$id.desktop" x-scheme-handler/geo || true
@@ -98,7 +103,7 @@ desinstalar() {
     if [ -f "$mimeapps" ]; then
         sed -i "\\#^x-scheme-handler/geo=$id.desktop\$#d" "$mimeapps"
     fi
-    rm -f "$programa" "$destino/instalar.sh" "$destino/cartes-app.svg" "$menu"
+    rm -f "$programa" "$destino/instalar.sh" "$destino/cartes-app.svg" "$destino/revision" "$menu"
     if [ "${1:-}" = "--todo" ]; then
         rm -rf "$destino" "$config/cartes-app" "$cache/cartes-app"
     fi

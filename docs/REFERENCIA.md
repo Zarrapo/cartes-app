@@ -15,6 +15,7 @@ Dentro de la aplicación:
 | Elemento | Responsabilidad |
 | --- | --- |
 | `Page` | Apertura de enlaces externos en el navegador del sistema |
+| `Acerca` | Cuadro «Acerca de» (`F1`): versión, commit y repositorio |
 | `Window` | Vista web, permisos, pantalla completa, zoom y geometría |
 | `already_running`, `listen` | Instancia única mediante un socket local |
 | `main` | Perfil web y arranque |
@@ -26,6 +27,7 @@ Dentro de la aplicación:
 - Una carga fallida se reintenta cada 10 segundos.
 - La instancia única usa un `QLocalServer`: las siguientes instancias envían `show` y terminan.
 - Cerrar la ventana termina la aplicación.
+- El commit de «Acerca de» procede del archivo `revision`, que escribe el instalador junto al programa, o de `git log` si se ejecuta desde el repositorio. La versión es `VERSION` en `bin/cartes_app.py`.
 - Enlaces `geo:lat,lon` (por ejemplo, «Ubicación GPS» en las propiedades de Dolphin): el lanzador declara el esquema `x-scheme-handler/geo` y el instalador lo asocia a la aplicación. El punto se abre con `?clic=lat|lon`, que sitúa un marcador y centra el mapa. Con la aplicación abierta, el enlace llega a esa instancia por el socket local. El manejador `geo` del sistema (`kde-geo-uri-handler`, de KDE) usa `?geo=`, que cartes.app no interpreta según su código fuente.
 - La desinstalación elimina la asociación de `geo` solo si apunta a esta aplicación.
 
@@ -49,6 +51,7 @@ Dentro de la aplicación:
 | Dato | Valor |
 | --- | --- |
 | Sitio | `URL` en `bin/cartes_app.py` |
+| Repositorio mostrado | `REPOSITORIO` en `bin/cartes_app.py` |
 | Identificadores | `APP_ID`, `APP_NAME` e `ICON_NAME` en `bin/cartes_app.py` |
 | Programa instalado | `~/.local/share/cartes-app/` |
 | Datos web | `~/.local/share/cartes-app/QtWebEngine/` |

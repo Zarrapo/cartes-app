@@ -2,17 +2,23 @@
 """Cartes.app para Fedora/KDE: ventana web del servicio."""
 
 import re
+import subprocess
 import sys
+from pathlib import Path
 
 from PyQt6.QtCore import QEvent, QSettings, Qt, QTimer, QUrl
-from PyQt6.QtGui import QDesktopServices, QIcon, QKeySequence, QShortcut
+from PyQt6.QtGui import (QDesktopServices, QGuiApplication, QIcon, QKeySequence,
+                         QShortcut)
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtWebEngineCore import (QWebEnginePage, QWebEnginePermission,
                                    QWebEngineProfile)
 from PyQt6.QtWebEngineWidgets import QWebEngineView
-from PyQt6.QtWidgets import QApplication, QMainWindow
+from PyQt6.QtWidgets import (QApplication, QDialog, QLabel, QMainWindow,
+                             QVBoxLayout)
 
+VERSION = "1.0.0"
 URL = "https://cartes.app"
+REPOSITORIO = "github.com/Zarrapo/cartes-app"
 APP_ID = "cartes-app"             # nombre del .desktop
 APP_NAME = "cartes-app"           # dominio y aplicación de QSettings
 ICON_NAME = "cartes-app"              # icono instalado en hicolor
@@ -30,6 +36,70 @@ def geo_url(uri):
     if abs(lat) > 90 or abs(lon) > 180:
         return None
     return f"{URL}/?clic={lat}%7C{lon}"
+
+
+def revision():
+    """(commit, fecha), o None si no consta."""
+    anotada = Path(__file__).with_name("revision")  # la escribe instalar.sh
+    raiz = Path(__file__).resolve().parents[1]
+    try:
+        if anotada.is_file():
+            texto = anotada.read_text(encoding="utf-8")
+        elif (raiz / ".git").exists():  # ejecutado desde el repositorio
+            texto = subprocess.run(
+                ["git", "-C", str(raiz), "log", "-1", "--format=%h %cs"],
+                capture_output=True, text=True, timeout=2, check=True).stdout
+        else:
+            return None
+    except (OSError, UnicodeError, subprocess.SubprocessError):
+        return None
+    partes = texto.split()
+    return tuple(partes) if len(partes) == 2 else None
+
+
+# Colores del cuadro «Acerca de», en el tema claro u oscuro del sistema
+OSCURO = {"fondo": "#1a1b1d", "texto": "#ececec", "enlace": "#7aa8f0"}
+CLARO = {"fondo": "#ffffff", "texto": "#1f2023", "enlace": "#1f5fbf"}
+
+
+class Acerca(QDialog):
+    """Cuadro «Acerca de»: versión y repositorio."""
+
+    def __init__(self, window):
+        super().__init__(window, objectName="acerca")
+        self.setWindowTitle("Acerca de Cartes.app")
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        tipo = Qt.WindowType
+        self.setWindowFlags(tipo.Dialog | tipo.CustomizeWindowHint
+                            | tipo.WindowTitleHint | tipo.WindowCloseButtonHint)
+        column = QVBoxLayout(self)
+        column.setContentsMargins(36, 26, 36, 26)
+        column.setSpacing(6)
+        commit, fecha = revision() or ("", "")
+        version = f"Versión {VERSION}" + (f" ({commit})<br>{fecha}" if commit else "")
+        self.labels = {}
+        for name, texto in (("nombre", "Cartes.app"), ("version", version),
+                            ("repositorio", None)):
+            label = QLabel(texto or "", objectName=name)
+            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            label.setOpenExternalLinks(True)  # en el navegador del sistema
+            column.addWidget(label)
+            self.labels[name] = label
+        # De tamaño fijo: KWin no ofrece maximizar
+        column.setSizeConstraint(QVBoxLayout.SizeConstraint.SetFixedSize)
+        self.apply_theme()
+        QGuiApplication.styleHints().colorSchemeChanged.connect(self.apply_theme)
+
+    def apply_theme(self):
+        oscuro = QGuiApplication.styleHints().colorScheme() != Qt.ColorScheme.Light
+        c = OSCURO if oscuro else CLARO
+        self.setStyleSheet(
+            f"QDialog#acerca {{ background: {c['fondo']}; }}"
+            f"QDialog#acerca QLabel {{ color: {c['texto']}; }}"
+            "QDialog#acerca QLabel#nombre { font-size: 19px; font-weight: 600; }")
+        self.labels["repositorio"].setText(
+            f'<a href="https://{REPOSITORIO}" style="color:{c["enlace"]}">'
+            f"{REPOSITORIO}</a>")
 
 
 class Page(QWebEnginePage):
@@ -64,6 +134,7 @@ class Window(QMainWindow):
         self.setCentralWidget(self.view)
         self.view.load(QUrl(start))
 
+        QShortcut(QKeySequence("F1"), self, self.about)
         for keys, step in (("Ctrl++", 0.1), ("Ctrl+=", 0.1), ("Ctrl+-", -0.1)):
             QShortcut(QKeySequence(keys), self,
                       lambda step=step: self.change_zoom(step))
@@ -105,6 +176,9 @@ class Window(QMainWindow):
                 self.change_zoom(0.1 if delta > 0 else -0.1)
             return True
         return super().eventFilter(obj, event)
+
+    def about(self):
+        Acerca(self).show()
 
     def open_geo(self, uri):
         url = geo_url(uri)

@@ -22,6 +22,7 @@ Requisitos, actualización y desinstalación: [INSTALACION.md](INSTALACION.md).
 - Enlaces a otros sitios abiertos en el navegador del sistema.
 - Enlaces `geo:` (como «Ubicación GPS» de Dolphin) abiertos en el mapa.
 - Tamaño y posición de la ventana recordados.
+- `F1`: versión, commit y repositorio.
 - Zoom con `Ctrl` y la rueda, `+` o `-`, recordado entre sesiones.
 
 ## Documentación técnica
