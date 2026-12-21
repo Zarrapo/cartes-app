@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Cartes para Fedora/KDE: ventana web de cartes.app."""
+
+import sys
+
+from PyQt6.QtCore import QEvent, QSettings, Qt, QTimer, QUrl
+from PyQt6.QtGui import QDesktopServices, QIcon, QKeySequence, QShortcut
+from PyQt6.QtNetwork import QLocalServer, QLocalSocket
+from PyQt6.QtWebEngineCore import (QWebEnginePage, QWebEnginePermission,
+                                   QWebEngineProfile)
+from PyQt6.QtWebEngineWidgets import QWebEngineView
+from PyQt6.QtWidgets import QApplication, QMainWindow
+
+URL = "https://cartes.app"
+APP_ID = "cartes-app"             # nombre del .desktop
+APP_NAME = "cartes-app"           # dominio y aplicación de QSettings
+ICON_NAME = "cartes-app"              # icono instalado en hicolor
+
+
+class Page(QWebEnginePage):
+    """Abre en el navegador del sistema los enlaces a otros sitios."""
+
+    def acceptNavigationRequest(self, url, kind, is_main_frame):
+        if (is_main_frame and url.host() != QUrl(URL).host()
+                and kind == QWebEnginePage.NavigationType.NavigationTypeLinkClicked):
+            QDesktopServices.openUrl(url)
+            return False
+        return super().acceptNavigationRequest(url, kind, is_main_frame)
+
+
+class Window(QMainWindow):
+    def __init__(self, profile):
+        super().__init__()
+        self.setWindowTitle("Cartes")
+        self.resize(1200, 800)
+        self.settings = QSettings(APP_NAME, APP_NAME)
+        geometry = self.settings.value("geometry")
+        if geometry:
+            self.restoreGeometry(geometry)
+        self.zoom = self.settings.value("zoom", 1.0, type=float)
+
+        self.view = QWebEngineView()
+        self.view.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
+        self.page = Page(profile, self.view)
+        self.page.permissionRequested.connect(self._grant)
+        self.page.fullScreenRequested.connect(self._fullscreen)
+        self.view.setPage(self.page)
+        self.view.loadFinished.connect(self._loaded)
+        self.setCentralWidget(self.view)
+        self.view.load(QUrl(URL))
+
+        for keys, step in (("Ctrl++", 0.1), ("Ctrl+=", 0.1), ("Ctrl+-", -0.1)):
+            QShortcut(QKeySequence(keys), self,
+                      lambda step=step: self.change_zoom(step))
+
+    def _grant(self, permission):
+        wanted = QWebEnginePermission.PermissionType.Geolocation
+        if (permission.permissionType() == wanted
+                and permission.origin().host() == QUrl(URL).host()):
+            permission.grant()
+        else:
+            permission.deny()
+
+    def _fullscreen(self, request):
+        request.accept()
+        if request.toggleOn():
+            self.showFullScreen()
+        else:
+            self.showNormal()
+
+    def _loaded(self, ok):
+        if ok:
+            self.view.setZoomFactor(self.zoom)
+        else:
+            # Al iniciar sesión la red puede no estar lista todavía.
+            QTimer.singleShot(10_000, lambda: self.view.load(QUrl(URL)))
+
+    def change_zoom(self, step):
+        self.zoom = round(min(3.0, max(0.3, self.zoom + step)), 2)
+        self.view.setZoomFactor(self.zoom)
+        self.settings.setValue("zoom", self.zoom)
+
+    def eventFilter(self, obj, event):
+        if (event.type() == QEvent.Type.Wheel
+                and event.modifiers() & Qt.KeyboardModifier.ControlModifier
+                and isinstance(obj, type(self.view.focusProxy()))
+                and obj.window() is self):
+            delta = event.angleDelta().y()
+            if delta:
+                self.change_zoom(0.1 if delta > 0 else -0.1)
+            return True
+        return super().eventFilter(obj, event)
+
+    def reveal(self):
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+
+    def closeEvent(self, event):
+        if not self.isFullScreen():
+            self.settings.setValue("geometry", self.saveGeometry())
+        super().closeEvent(event)
+
+
+def already_running():
+    """Si hay otra instancia, le pide que se muestre y devuelve True."""
+    socket = QLocalSocket()
+    socket.connectToServer(APP_ID)
+    if not socket.waitForConnected(500):
+        return False
+    socket.write(b"show")
+    socket.waitForBytesWritten(500)
+    socket.disconnectFromServer()
+    return True
+
+
+def listen(window):
+    QLocalServer.removeServer(APP_ID)  # restos de un cierre brusco
+    server = QLocalServer(window)
+    server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
+    server.listen(APP_ID)
+
+    def accept():
+        connection = server.nextPendingConnection()
+
+        def read():
+            if bytes(connection.readAll()) == b"show":
+                window.reveal()
+
+        connection.readyRead.connect(read)
+        connection.disconnected.connect(connection.deleteLater)
+        read()
+
+    server.newConnection.connect(accept)
+
+
+def main():
+    app = QApplication(sys.argv)
+    app.setApplicationName(APP_NAME)
+    app.setApplicationDisplayName("Cartes")
+    app.setDesktopFileName(APP_ID)
+
+    if already_running():
+        return 0
+
+    app.setWindowIcon(QIcon.fromTheme(ICON_NAME))
+    profile = QWebEngineProfile("cartes", app)  # persistente: lugares y preferencias
+    window = Window(profile)
+    app.installEventFilter(window)
+    listen(window)
+    window.show()
+    code = app.exec()
+    # La página debe destruirse antes que el perfil.
+    window.view.setPage(None)
+    window.page.deleteLater()
+    app.sendPostedEvents(None, QEvent.Type.DeferredDelete.value)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512" height="515" version="1.1" viewBox="0 0 512 515" xmlns="http://www.w3.org/2000/svg">
+ <g transform="matrix(.65621 0 0 .65621 -4.5157 -3.0157)">
+  <rect x="9" y="9" width="776" height="776" rx="210" fill="#58bff5"/>
+  <circle cx="392.5" cy="396.5" r="260" fill="#2989e6"/>
+  <circle cx="392.5" cy="399" r="129" fill="#185abc"/>
+ </g>
+</svg>

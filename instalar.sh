@@ -1,0 +1,98 @@
+#!/bin/sh
+# Instala Cartes para el usuario actual.
+#   ./instalar.sh                        instala o actualiza
+#   ./instalar.sh --desinstalar          quita la aplicación y conserva sus datos
+#   ./instalar.sh --desinstalar --todo   quita también lugares guardados, zoom y caché
+set -eu
+
+origen=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+datos=${XDG_DATA_HOME:-$HOME/.local/share}
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+cache=${XDG_CACHE_HOME:-$HOME/.cache}
+id=cartes-app
+destino=$datos/cartes-app
+programa=$destino/cartes_app.py
+menu=$datos/applications/$id.desktop
+icono=$datos/icons/hicolor/scalable/apps/cartes-app.svg
+
+requisitos() {
+    /usr/bin/python3 -c '
+from PyQt6 import QtNetwork, QtWebEngineWidgets
+from PyQt6.QtWebEngineCore import QWebEnginePermission' 2>/dev/null
+}
+
+comprobar() {
+    requisitos && return
+    if command -v dnf >/dev/null 2>&1; then
+        orden="dnf install python3-pyqt6 python3-pyqt6-webengine"
+    elif command -v apt >/dev/null 2>&1; then
+        orden="apt install python3-pyqt6 python3-pyqt6.qtwebengine"
+    else
+        echo "Falta PyQt6 6.8 o posterior, con QtWebEngine." >&2
+        exit 1
+    fi
+    echo "Faltan dependencias: sudo $orden"
+    respuesta=n
+    # Sin terminal donde responder no se instala nada
+    if [ -t 0 ]; then
+        printf '¿Instalarlas ahora? [S/n] '
+        read -r respuesta || respuesta=n
+    fi
+    case "$respuesta" in
+        "" | [sSyY]*) ;;
+        *) echo "Instalación cancelada." >&2; exit 1 ;;
+    esac
+    # shellcheck disable=SC2086 # la orden debe separarse en palabras
+    if ! sudo $orden || ! requisitos; then
+        echo "Dependencias incompletas (se necesita PyQt6 6.8 o posterior)." >&2
+        exit 1
+    fi
+}
+
+entrada() {
+    mkdir -p "$(dirname "$1")"
+    cat > "$1" <<FIN
+[Desktop Entry]
+Type=Application
+Name=Cartes
+Comment=Mapas de cartes.app
+Exec=/usr/bin/python3 "$programa"
+Icon=cartes-app
+Terminal=false
+Categories=Network;Geography;
+StartupWMClass=$id
+FIN
+}
+
+actualizar_menu() {
+    command -v kbuildsycoca6 >/dev/null 2>&1 && kbuildsycoca6 >/dev/null 2>&1 || true
+}
+
+instalar() {
+    comprobar
+    install -Dm755 "$origen/bin/cartes_app.py" "$programa"
+    install -Dm644 "$origen/recursos/icono/cartes-app.svg" "$icono"
+    # Copia para desinstalar aunque se borre el repositorio
+    install -m755 "$origen/instalar.sh" "$destino/instalar.sh"
+    entrada "$menu"
+    actualizar_menu
+
+    echo "Cartes instalado en el menú de aplicaciones."
+    echo "Desinstalación: $destino/instalar.sh --desinstalar"
+}
+
+desinstalar() {
+    rm -f "$programa" "$destino/instalar.sh" "$menu" "$icono"
+    if [ "${1:-}" = "--todo" ]; then
+        rm -rf "$destino" "$config/cartes-app" "$cache/cartes-app"
+    fi
+    actualizar_menu
+    echo "Cartes desinstalado."
+}
+
+case "${1:-}:${2:-}" in
+    :) instalar ;;
+    --desinstalar:) desinstalar ;;
+    --desinstalar:--todo) desinstalar --todo ;;
+    *) echo "Uso: $0 [--desinstalar [--todo]]" >&2; exit 2 ;;
+esac
