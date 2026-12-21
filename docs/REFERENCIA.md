@@ -8,6 +8,7 @@ Aplicación de escritorio que muestra [cartes.app](https://cartes.app) en una ve
 | --- | --- |
 | `bin/cartes_app.py` | Aplicación |
 | `recursos/icono/cartes-app.svg` | Icono |
+| `LICENSE` | Licencia MIT |
 | `AYUDA.md` | Atajos y funcionamiento, enlazada desde «Acerca de» |
 | `instalar.sh` | Instalación y desinstalación ([INSTALACION.md](../INSTALACION.md)) |
 
@@ -16,7 +17,7 @@ Dentro de la aplicación:
 | Elemento | Responsabilidad |
 | --- | --- |
 | `Page`, `Popup` | Enlaces de la misma ventana en la aplicación; los de ventana nueva, en el navegador del sistema |
-| `Acerca` | Cuadro «Acerca de» (`F1`): versión, commit, ayuda y repositorio |
+| `Acerca` | Cuadro «Acerca de» (`F1`): versión, commit, ayuda, licencia y repositorio |
 | `Window` | Vista web, permisos, pantalla completa, zoom y geometría |
 | `already_running`, `listen` | Instancia única mediante un socket local |
 | `main` | Perfil web y arranque |
@@ -37,7 +38,7 @@ Dentro de la aplicación:
 - La web no se modifica: sin scripts inyectados.
 - Sin bandeja ni avisos: cartes.app no emite notificaciones y la aplicación no queda residente.
 - La instalación es por usuario; `sudo` solo interviene en las dependencias.
-- El icono es propio del repositorio, sin descarga del servidor.
+- El icono es el favicon de cartes.app, incluido en el repositorio sin descarga del servidor.
 - Un icono del usuario con el mismo nombre en `hicolor` se respeta: el instalador no lo sustituye y la desinstalación solo borra el que coincide con la copia instalada.
 - Tras instalar o desinstalar, el instalador actualiza la fecha de la carpeta `hicolor` del usuario y regenera la caché del menú, para que el icono se muestre sin reiniciar la sesión.
 

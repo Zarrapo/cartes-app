@@ -79,7 +79,8 @@ class Acerca(QDialog):
         version = f"Versión {VERSION}" + (f" ({commit})<br>{fecha}" if commit else "")
         self.labels = {}
         for name, texto in (("nombre", "Cartes.app"), ("version", version),
-                            ("ayuda", None), ("repositorio", None)):
+                            ("ayuda", None), ("licencia", None),
+                            ("repositorio", None)):
             label = QLabel(texto or "", objectName=name)
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             label.setOpenExternalLinks(True)  # en el navegador del sistema
@@ -98,6 +99,7 @@ class Acerca(QDialog):
             f"QDialog#acerca QLabel {{ color: {c['texto']}; }}"
             "QDialog#acerca QLabel#nombre { font-size: 19px; font-weight: 600; }")
         for name, ruta, texto in (("ayuda", "/blob/main/AYUDA.md", "Ayuda"),
+                                  ("licencia", "/blob/main/LICENSE", "Licencia MIT"),
                                   ("repositorio", "", REPOSITORIO)):
             self.labels[name].setText(
                 f'<a href="https://{REPOSITORIO}{ruta}" '

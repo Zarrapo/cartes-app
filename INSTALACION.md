@@ -13,7 +13,7 @@ Instalación, actualización y desinstalación para el usuario actual.
 ## Instalación
 
 ```bash
-git clone git@rea.ordiales.lan:german/cartes-app.git
+git clone https://github.com/Zarrapo/cartes-app.git
 cd cartes-app
 ./instalar.sh
 ```
