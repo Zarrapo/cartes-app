@@ -1,10 +1,10 @@
 # Cartes.app
 
-Aplicación de escritorio para [cartes.app](https://cartes.app), en una ventana propia sin las barras del navegador.
+Desktop application for [cartes.app](https://cartes.app), in its own window without the browser toolbars.
 
-## Instalación
+## Installation
 
-Fedora, openSUSE, o Ubuntu y derivados, con `git`:
+Fedora, openSUSE, or Ubuntu and derivatives, with `git`:
 
 ```bash
 git clone https://github.com/Zarrapo/cartes-app.git
@@ -12,29 +12,29 @@ cd cartes-app
 ./instalar.sh
 ```
 
-Requisitos, actualización y desinstalación: [INSTALACION.md](INSTALACION.md).
+Requirements, updating and uninstalling: [INSTALACION.md](INSTALACION.md) (in Spanish).
 
-## Funciones
+## Features
 
-- Ventana sin barras ni menús del navegador.
-- Instancia única.
-- Geolocalización permitida solo a cartes.app.
-- Enlaces de la misma ventana abiertos en ella, con los inicios de sesión guardados en el perfil; los de ventana nueva, en el navegador del sistema. `Alt+Izquierda` y `Alt+Derecha` retroceden y avanzan.
-- Enlaces `geo:` (como «Ubicación GPS» de Dolphin) abiertos en el mapa.
-- Tamaño y posición de la ventana recordados.
-- `F1`: versión, commit, ayuda, licencia y repositorio. Atajos: [AYUDA.md](AYUDA.md).
-- Zoom con `Ctrl` y la rueda, `+` o `-`, recordado entre sesiones.
+- Window without browser toolbars or menus.
+- Single instance.
+- Geolocation allowed only to cartes.app.
+- Same-window links open in the window, with sign-ins stored in the profile; new-window links open in the system browser. `Alt+Left` and `Alt+Right` go back and forward.
+- `geo:` links (such as Dolphin's "GPS location") open on the map.
+- Window size and position remembered.
+- `F1`: version, commit, help, licence and repository. Shortcuts: [AYUDA.md](AYUDA.md) (in Spanish).
+- Zoom with `Ctrl` and the mouse wheel, `+` or `-`, remembered between sessions.
 
-## Financiación de cartes.app
+## Funding of cartes.app
 
-Cartes.app es una aplicación independiente que muestra el sitio [cartes.app](https://cartes.app). El servicio, sus servidores y su desarrollo los sostiene el proyecto cartes.app mediante suscripciones voluntarias de 1 € al mes o 10 € al año, que desbloquean funciones adicionales (navegación, satélite y sincronización). La suscripción se gestiona en el propio sitio, desde la ventana de la aplicación.
+Cartes.app is an independent application that displays the [cartes.app](https://cartes.app) site. The service, its servers and its development are sustained by the cartes.app project through voluntary subscriptions of €1 per month or €10 per year, which unlock additional features (navigation, satellite and synchronisation). The subscription is managed on the site itself, from the application window.
 
-Se recomienda considerar la suscripción para apoyar el proyecto.
+Considering a subscription is recommended to support the project.
 
-## Créditos y licencia
+## Credits and licence
 
-Licencia [MIT](LICENSE), que cubre el código de este repositorio. El icono es el favicon de cartes.app; su licencia es la que fije el proyecto cartes.app. El sitio web mostrado no forma parte de este repositorio.
+[MIT](LICENSE) licence, covering the code in this repository. The icon is the cartes.app favicon; its licence is the one set by the cartes.app project. The displayed website is not part of this repository.
 
-## Documentación técnica
+## Technical documentation
 
-[docs/REFERENCIA.md](docs/REFERENCIA.md)
+[docs/REFERENCIA.md](docs/REFERENCIA.md) (in Spanish)
