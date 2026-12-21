@@ -79,7 +79,7 @@ class Acerca(QDialog):
         version = f"Versión {VERSION}" + (f" ({commit})<br>{fecha}" if commit else "")
         self.labels = {}
         for name, texto in (("nombre", "Cartes.app"), ("version", version),
-                            ("repositorio", None)):
+                            ("ayuda", None), ("repositorio", None)):
             label = QLabel(texto or "", objectName=name)
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             label.setOpenExternalLinks(True)  # en el navegador del sistema
@@ -97,20 +97,29 @@ class Acerca(QDialog):
             f"QDialog#acerca {{ background: {c['fondo']}; }}"
             f"QDialog#acerca QLabel {{ color: {c['texto']}; }}"
             "QDialog#acerca QLabel#nombre { font-size: 19px; font-weight: 600; }")
-        self.labels["repositorio"].setText(
-            f'<a href="https://{REPOSITORIO}" style="color:{c["enlace"]}">'
-            f"{REPOSITORIO}</a>")
+        for name, ruta, texto in (("ayuda", "/blob/main/AYUDA.md", "Ayuda"),
+                                  ("repositorio", "", REPOSITORIO)):
+            self.labels[name].setText(
+                f'<a href="https://{REPOSITORIO}{ruta}" '
+                f'style="color:{c["enlace"]}">{texto}</a>')
+
+
+class Popup(QWebEnginePage):
+    """Página de una ventana nueva: su destino se abre en el navegador del sistema."""
+
+    def acceptNavigationRequest(self, url, kind, is_main_frame):
+        if url.scheme() in ("http", "https"):
+            QDesktopServices.openUrl(url)
+            QTimer.singleShot(0, self.deleteLater)
+        return False
 
 
 class Page(QWebEnginePage):
-    """Abre en el navegador del sistema los enlaces a otros sitios."""
+    """Los enlaces de la misma ventana se abren aquí, para que los inicios de
+    sesión queden en el perfil; los que piden ventana nueva, en el navegador."""
 
-    def acceptNavigationRequest(self, url, kind, is_main_frame):
-        if (is_main_frame and url.host() != QUrl(URL).host()
-                and kind == QWebEnginePage.NavigationType.NavigationTypeLinkClicked):
-            QDesktopServices.openUrl(url)
-            return False
-        return super().acceptNavigationRequest(url, kind, is_main_frame)
+    def createWindow(self, kind):
+        return Popup(self.profile(), self)
 
 
 class Window(QMainWindow):
@@ -135,6 +144,10 @@ class Window(QMainWindow):
         self.view.load(QUrl(start))
 
         QShortcut(QKeySequence("F1"), self, self.about)
+        for keys, action in (("Alt+Left", QWebEnginePage.WebAction.Back),
+                             ("Alt+Right", QWebEnginePage.WebAction.Forward)):
+            QShortcut(QKeySequence(keys), self,
+                      lambda action=action: self.page.triggerAction(action))
         for keys, step in (("Ctrl++", 0.1), ("Ctrl+=", 0.1), ("Ctrl+-", -0.1)):
             QShortcut(QKeySequence(keys), self,
                       lambda step=step: self.change_zoom(step))

@@ -19,10 +19,10 @@ Requisitos, actualización y desinstalación: [INSTALACION.md](INSTALACION.md).
 - Ventana sin barras ni menús del navegador.
 - Instancia única.
 - Geolocalización permitida solo a cartes.app.
-- Enlaces a otros sitios abiertos en el navegador del sistema.
+- Enlaces de la misma ventana abiertos en ella, con los inicios de sesión guardados en el perfil; los de ventana nueva, en el navegador del sistema. `Alt+Izquierda` y `Alt+Derecha` retroceden y avanzan.
 - Enlaces `geo:` (como «Ubicación GPS» de Dolphin) abiertos en el mapa.
 - Tamaño y posición de la ventana recordados.
-- `F1`: versión, commit y repositorio.
+- `F1`: versión, commit, ayuda y repositorio. Atajos: [AYUDA.md](AYUDA.md).
 - Zoom con `Ctrl` y la rueda, `+` o `-`, recordado entre sesiones.
 
 ## Documentación técnica

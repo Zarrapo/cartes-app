@@ -8,14 +8,15 @@ Aplicación de escritorio que muestra [cartes.app](https://cartes.app) en una ve
 | --- | --- |
 | `bin/cartes_app.py` | Aplicación |
 | `recursos/icono/cartes-app.svg` | Icono |
+| `AYUDA.md` | Atajos y funcionamiento, enlazada desde «Acerca de» |
 | `instalar.sh` | Instalación y desinstalación ([INSTALACION.md](../INSTALACION.md)) |
 
 Dentro de la aplicación:
 
 | Elemento | Responsabilidad |
 | --- | --- |
-| `Page` | Apertura de enlaces externos en el navegador del sistema |
-| `Acerca` | Cuadro «Acerca de» (`F1`): versión, commit y repositorio |
+| `Page`, `Popup` | Enlaces de la misma ventana en la aplicación; los de ventana nueva, en el navegador del sistema |
+| `Acerca` | Cuadro «Acerca de» (`F1`): versión, commit, ayuda y repositorio |
 | `Window` | Vista web, permisos, pantalla completa, zoom y geometría |
 | `already_running`, `listen` | Instancia única mediante un socket local |
 | `main` | Perfil web y arranque |
