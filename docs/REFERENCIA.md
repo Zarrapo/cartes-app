@@ -26,6 +26,8 @@ Dentro de la aplicación:
 - Una carga fallida se reintenta cada 10 segundos.
 - La instancia única usa un `QLocalServer`: las siguientes instancias envían `show` y terminan.
 - Cerrar la ventana termina la aplicación.
+- Enlaces `geo:lat,lon` (por ejemplo, «Ubicación GPS» en las propiedades de Dolphin): el lanzador declara el esquema `x-scheme-handler/geo` y el instalador lo asocia a la aplicación. El punto se abre con `?clic=lat|lon`, que sitúa un marcador y centra el mapa. Con la aplicación abierta, el enlace llega a esa instancia por el socket local. El manejador `geo` del sistema (`kde-geo-uri-handler`, de KDE) usa `?geo=`, que cartes.app no interpreta según su código fuente.
+- La desinstalación elimina la asociación de `geo` solo si apunta a esta aplicación.
 
 ## Criterios de diseño
 
@@ -33,6 +35,8 @@ Dentro de la aplicación:
 - Sin bandeja ni avisos: cartes.app no emite notificaciones y la aplicación no queda residente.
 - La instalación es por usuario; `sudo` solo interviene en las dependencias.
 - El icono es propio del repositorio, sin descarga del servidor.
+- Un icono del usuario con el mismo nombre en `hicolor` se respeta: el instalador no lo sustituye y la desinstalación solo borra el que coincide con la copia instalada.
+- Tras instalar o desinstalar, el instalador actualiza la fecha de la carpeta `hicolor` del usuario y regenera la caché del menú, para que el icono se muestre sin reiniciar la sesión.
 
 ## Limitaciones
 

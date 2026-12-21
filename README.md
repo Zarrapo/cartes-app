@@ -20,6 +20,7 @@ Requisitos, actualización y desinstalación: [INSTALACION.md](INSTALACION.md).
 - Instancia única.
 - Geolocalización permitida solo a cartes.app.
 - Enlaces a otros sitios abiertos en el navegador del sistema.
+- Enlaces `geo:` (como «Ubicación GPS» de Dolphin) abiertos en el mapa.
 - Tamaño y posición de la ventana recordados.
 - Zoom con `Ctrl` y la rueda, `+` o `-`, recordado entre sesiones.
 

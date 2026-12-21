@@ -56,25 +56,32 @@ entrada() {
 Type=Application
 Name=Cartes.app
 Comment=Mapas de cartes.app
-Exec=/usr/bin/python3 "$programa"
+Exec=/usr/bin/python3 "$programa" %u
 Icon=cartes-app
 Terminal=false
 Categories=Network;Geography;
+MimeType=x-scheme-handler/geo;
 StartupWMClass=$id
 FIN
 }
 
 actualizar_menu() {
-    command -v kbuildsycoca6 >/dev/null 2>&1 && kbuildsycoca6 >/dev/null 2>&1 || true
+    # La fecha de la carpeta invalida la caché de iconos del tema
+    touch "$datos/icons/hicolor" 2>/dev/null || true
+    command -v kbuildsycoca6 >/dev/null 2>&1 && kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
 }
 
 instalar() {
     comprobar
     install -Dm755 "$origen/bin/cartes_app.py" "$programa"
-    install -Dm644 "$origen/recursos/icono/cartes-app.svg" "$icono"
+    install -Dm644 "$origen/recursos/icono/cartes-app.svg" "$destino/cartes-app.svg"
+    # Si el usuario ya tiene un icono propio con ese nombre, se respeta
+    [ -e "$icono" ] || install -Dm644 "$destino/cartes-app.svg" "$icono"
     # Copia para desinstalar aunque se borre el repositorio
     install -m755 "$origen/instalar.sh" "$destino/instalar.sh"
     entrada "$menu"
+    # Enlaces geo: (por ejemplo, «Ubicación GPS» de Dolphin)
+    command -v xdg-mime >/dev/null 2>&1 && xdg-mime default "$id.desktop" x-scheme-handler/geo || true
     actualizar_menu
 
     echo "Cartes.app instalado en el menú de aplicaciones."
@@ -82,7 +89,16 @@ instalar() {
 }
 
 desinstalar() {
-    rm -f "$programa" "$destino/instalar.sh" "$menu" "$icono"
+    # El icono solo se borra si es el que instaló Cartes.app
+    if [ -f "$destino/cartes-app.svg" ] && cmp -s "$destino/cartes-app.svg" "$icono"; then
+        rm -f "$icono"
+    fi
+    # Solo se retira la asociación de geo: si apunta a esta aplicación
+    mimeapps=$config/mimeapps.list
+    if [ -f "$mimeapps" ]; then
+        sed -i "\\#^x-scheme-handler/geo=$id.desktop\$#d" "$mimeapps"
+    fi
+    rm -f "$programa" "$destino/instalar.sh" "$destino/cartes-app.svg" "$menu"
     if [ "${1:-}" = "--todo" ]; then
         rm -rf "$destino" "$config/cartes-app" "$cache/cartes-app"
     fi

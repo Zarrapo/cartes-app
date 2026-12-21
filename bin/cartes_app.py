@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Cartes.app para Fedora/KDE: ventana web del servicio."""
 
+import re
 import sys
 
 from PyQt6.QtCore import QEvent, QSettings, Qt, QTimer, QUrl
@@ -17,6 +18,20 @@ APP_NAME = "cartes-app"           # dominio y aplicación de QSettings
 ICON_NAME = "cartes-app"              # icono instalado en hicolor
 
 
+GEO = re.compile(r"geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)")
+
+
+def geo_url(uri):
+    """Convierte un enlace geo:lat,lon en la dirección que sitúa el punto en el mapa."""
+    match = GEO.match(uri)
+    if not match:
+        return None
+    lat, lon = float(match[1]), float(match[2])
+    if abs(lat) > 90 or abs(lon) > 180:
+        return None
+    return f"{URL}/?clic={lat}%7C{lon}"
+
+
 class Page(QWebEnginePage):
     """Abre en el navegador del sistema los enlaces a otros sitios."""
 
@@ -29,7 +44,7 @@ class Page(QWebEnginePage):
 
 
 class Window(QMainWindow):
-    def __init__(self, profile):
+    def __init__(self, profile, start=URL):
         super().__init__()
         self.setWindowTitle("Cartes.app")
         self.resize(1200, 800)
@@ -47,7 +62,7 @@ class Window(QMainWindow):
         self.view.setPage(self.page)
         self.view.loadFinished.connect(self._loaded)
         self.setCentralWidget(self.view)
-        self.view.load(QUrl(URL))
+        self.view.load(QUrl(start))
 
         for keys, step in (("Ctrl++", 0.1), ("Ctrl+=", 0.1), ("Ctrl+-", -0.1)):
             QShortcut(QKeySequence(keys), self,
@@ -91,6 +106,12 @@ class Window(QMainWindow):
             return True
         return super().eventFilter(obj, event)
 
+    def open_geo(self, uri):
+        url = geo_url(uri)
+        if url:
+            self.view.load(QUrl(url))
+        self.reveal()
+
     def reveal(self):
         self.showNormal()
         self.raise_()
@@ -102,13 +123,13 @@ class Window(QMainWindow):
         super().closeEvent(event)
 
 
-def already_running():
-    """Si hay otra instancia, le pide que se muestre y devuelve True."""
+def already_running(message):
+    """Si hay otra instancia, le envía el mensaje y devuelve True."""
     socket = QLocalSocket()
     socket.connectToServer(APP_ID)
     if not socket.waitForConnected(500):
         return False
-    socket.write(b"show")
+    socket.write(message)
     socket.waitForBytesWritten(500)
     socket.disconnectFromServer()
     return True
@@ -124,7 +145,10 @@ def listen(window):
         connection = server.nextPendingConnection()
 
         def read():
-            if bytes(connection.readAll()) == b"show":
+            message = bytes(connection.readAll()).decode(errors="replace")
+            if message.startswith("geo:"):
+                window.open_geo(message)
+            elif message == "show":
                 window.reveal()
 
         connection.readyRead.connect(read)
@@ -140,12 +164,13 @@ def main():
     app.setApplicationDisplayName("Cartes.app")
     app.setDesktopFileName(APP_ID)
 
-    if already_running():
+    uri = next((a for a in sys.argv[1:] if a.startswith("geo:")), None)
+    if already_running(uri.encode() if uri else b"show"):
         return 0
 
     app.setWindowIcon(QIcon.fromTheme(ICON_NAME))
     profile = QWebEngineProfile("cartes", app)  # persistente: lugares y preferencias
-    window = Window(profile)
+    window = Window(profile, (uri and geo_url(uri)) or URL)
     app.installEventFilter(window)
     listen(window)
     window.show()
