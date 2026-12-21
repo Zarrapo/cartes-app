@@ -30,7 +30,7 @@ Dentro de la aplicación:
 - La instancia única usa un `QLocalServer`: las siguientes instancias envían `show` y terminan.
 - Cerrar la ventana termina la aplicación.
 - El commit de «Acerca de» procede del archivo `revision`, que escribe el instalador junto al programa, o de `git log` si se ejecuta desde el repositorio. La versión es `VERSION` en `bin/cartes_app.py`.
-- Enlaces `geo:lat,lon` (por ejemplo, «Ubicación GPS» en las propiedades de Dolphin): el lanzador declara el esquema `x-scheme-handler/geo` y el instalador lo asocia a la aplicación. El punto se abre con `?clic=lat|lon`, que sitúa un marcador y centra el mapa. Con la aplicación abierta, el enlace llega a esa instancia por el socket local. El manejador `geo` del sistema (`kde-geo-uri-handler`, de KDE) usa `?geo=`, que cartes.app no interpreta según su código fuente.
+- Enlaces `geo:lat,lon` (por ejemplo, «Ubicación GPS» en las propiedades de Dolphin): el lanzador declara el esquema `x-scheme-handler/geo` y el instalador lo asocia a la aplicación solo con confirmación del usuario y vuelve a preguntar en cada instalación mientras no esté asociado. El punto se abre con `?clic=lat|lon`, que sitúa un marcador y centra el mapa. Con la aplicación abierta, el enlace llega a esa instancia por el socket local. El manejador `geo` del sistema (`kde-geo-uri-handler`, de KDE) usa `?geo=`, que cartes.app no interpreta según su código fuente.
 - La desinstalación elimina la asociación de `geo` solo si apunta a esta aplicación.
 
 ## Criterios de diseño

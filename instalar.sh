@@ -71,6 +71,24 @@ actualizar_menu() {
     command -v kbuildsycoca6 >/dev/null 2>&1 && kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
 }
 
+# Enlaces geo: (por ejemplo, «Ubicación GPS» de Dolphin). Solo se asocian con
+# confirmación; en cada instalación o actualización se pregunta mientras no lo estén
+asociar_geo() {
+    command -v xdg-mime >/dev/null 2>&1 || return 0
+    actual=$(xdg-mime query default x-scheme-handler/geo 2>/dev/null || true)
+    [ "$actual" = "$id.desktop" ] && return 0
+    if [ ! -t 0 ]; then
+        echo "Enlaces geo: sin asociar a Cartes.app (actual: ${actual:-ninguno})."
+        return 0
+    fi
+    printf 'Abrir los enlaces geo: con Cartes.app (actual: %s)? [S/n] ' "${actual:-ninguno}"
+    respuesta=n
+    read -r respuesta || respuesta=n
+    case "$respuesta" in
+        "" | [sSyY]*) xdg-mime default "$id.desktop" x-scheme-handler/geo || true ;;
+    esac
+}
+
 instalar() {
     comprobar
     install -Dm755 "$origen/bin/cartes_app.py" "$programa"
@@ -85,8 +103,7 @@ instalar() {
         git -C "$origen" log -1 --format='%h %cs' >"$destino/revision" 2>/dev/null || true
     fi
     entrada "$menu"
-    # Enlaces geo: (por ejemplo, «Ubicación GPS» de Dolphin)
-    command -v xdg-mime >/dev/null 2>&1 && xdg-mime default "$id.desktop" x-scheme-handler/geo || true
+    asociar_geo
     actualizar_menu
 
     echo "Cartes.app instalado en el menú de aplicaciones."

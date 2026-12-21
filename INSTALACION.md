@@ -44,8 +44,10 @@ Con `--todo` se eliminan además los datos web (lugares guardados y preferencias
 
 | Elemento | Instalación | Desinstalación |
 | --- | --- | --- |
-| Enlaces `geo:` | Cartes.app pasa a ser el manejador predeterminado en `~/.config/mimeapps.list` | Se eliminan las líneas de Cartes.app |
+| Enlaces `geo:` | Con confirmación del usuario, Cartes.app pasa a ser el manejador predeterminado en `~/.config/mimeapps.list` | Se eliminan las líneas de Cartes.app |
 | Icono en `hicolor` | Un icono del usuario con el mismo nombre se respeta | Se elimina solo si coincide con el instalado |
 | Datos, zoom y caché | Se crean al usar la aplicación | Se conservan; `--todo` los elimina |
 
-Sin una asociación previa de `geo:` en `mimeapps.list`, la desinstalación deja el archivo como estaba. Con una asociación previa propia del usuario, la instalación la sustituye y la desinstalación no la repone: el manejador pasa a ser el predeterminado del sistema.
+Sin una asociación previa de `geo:` en `mimeapps.list`, la desinstalación deja el archivo como estaba. Con una asociación previa propia del usuario y la confirmación afirmativa, la instalación la sustituye y la desinstalación no la repone: el manejador pasa a ser el predeterminado del sistema.
+
+La asociación de `geo:` nunca se modifica sin confirmación. El instalador pregunta, mostrando el manejador actual, en cada instalación o actualización mientras Cartes.app no sea el manejador. Sin terminal, o con respuesta negativa, no cambia nada.
