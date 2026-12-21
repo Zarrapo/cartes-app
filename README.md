@@ -4,7 +4,7 @@ Aplicación de escritorio para [cartes.app](https://cartes.app), en una ventana 
 
 ## Instalación
 
-Fedora, o Ubuntu y derivados, con `git`:
+Fedora, openSUSE, o Ubuntu y derivados, con `git`:
 
 ```bash
 git clone https://github.com/Zarrapo/cartes-app.git

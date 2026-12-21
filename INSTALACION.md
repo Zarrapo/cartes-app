@@ -6,7 +6,7 @@ Instalación, actualización y desinstalación para el usuario actual.
 
 | Requisito | Detalle |
 | --- | --- |
-| Sistema | Fedora, o Ubuntu y derivados, con KDE Plasma |
+| Sistema | Fedora, openSUSE, o Ubuntu y derivados, con KDE Plasma |
 | Red | Acceso a [cartes.app](https://cartes.app) |
 | Programas | `git`; PyQt6 6.8 o posterior con QtWebEngine, que el instalador comprueba |
 

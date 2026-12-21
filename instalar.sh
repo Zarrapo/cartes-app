@@ -27,6 +27,10 @@ comprobar() {
         orden="dnf install python3-pyqt6 python3-pyqt6-webengine"
     elif command -v apt >/dev/null 2>&1; then
         orden="apt install python3-pyqt6 python3-pyqt6.qtwebengine"
+    elif command -v zypper >/dev/null 2>&1; then
+        # En openSUSE el nombre del paquete lleva la versión de Python
+        py=python$(/usr/bin/python3 -c 'import sys; print("%d%d" % sys.version_info[:2])')
+        orden="zypper install $py-PyQt6 $py-PyQt6-WebEngine"
     else
         echo "Falta PyQt6 6.8 o posterior, con QtWebEngine." >&2
         exit 1
