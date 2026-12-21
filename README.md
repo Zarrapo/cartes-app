@@ -7,7 +7,7 @@ Aplicación de escritorio para [cartes.app](https://cartes.app), en una ventana 
 Fedora, o Ubuntu y derivados, con `git`:
 
 ```bash
-git clone https://git.ordiales.lan/german/cartes-app.git
+git clone git@rea.ordiales.lan:german/cartes-app.git
 cd cartes-app
 ./instalar.sh
 ```
